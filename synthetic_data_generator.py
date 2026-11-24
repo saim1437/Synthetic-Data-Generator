@@ -1,8 +1,5 @@
 """ Building a Synthetic Data Generator using Hugging face transformers """
 
-# Run every time the kernel resets
-#!pip install -q --upgrade bitsandbytes accelerate transformers==4.57.6 gradio huggingface_hub
-
 import json
 import re
 import pandas as pd
@@ -24,7 +21,6 @@ login(token=hf_token)
 
 Model = "meta-llama/Llama-3.2-3B-Instruct"
 
-# Quantization config
 quant_config = BitsAndBytesConfig(
     load_in_4bit=True,
     bnb_4bit_use_double_quant=True,
@@ -45,7 +41,7 @@ model = AutoModelForCausalLM.from_pretrained(
 memory = model.get_memory_footprint()
 print(f"Memory footprint: {memory} bytes")
 
-# Build the prompt we send to the model
+
 def build_messages(description, columns, num_rows):
     system_message = (
         "You produce synthetic tabular datasets. Reply with ONLY a valid "
@@ -93,7 +89,7 @@ def generate_stream(message, max_new_tokens = 1500):
     partial_text += new_text
     yield partial_text
 
-# The function Gradio calls when you click "Generate"
+# function to generate
 def generate_synthetic_data(description, columns, num_rows):
     messages = build_messages(description, columns, int(num_rows))
     final_text = ""
@@ -111,7 +107,7 @@ def generate_synthetic_data(description, columns, num_rows):
     except json.JSONDecodeError:
         yield final_text + "\n\n[Could not parse valid JSON - try again]", None, None
 
-# Building the Gradio
+# interface
 with gr.Blocks(title="Synthetic Data Generator") as demo:
     gr.Markdown("## Synthetic Data Generator")
     gr.Markdown(f"Powered by `{Model}` (4-bit quantized) running on this Colab GPU.")
